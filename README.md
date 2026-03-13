@@ -110,7 +110,6 @@ A production-ready boilerplate for building RESTful APIs with Node.js, Express.j
 │   │   │   └── User.js
 │   │   └── seeders/
 │   ├── helpers/            # Helper functions
-│   │   ├── emailService.js
 │   │   └── tokenGenerator.js
 │   ├── middlewares/        # Custom middlewares
 │   │   ├── apiVersion.js
@@ -329,12 +328,12 @@ The API supports both versioned and non-versioned endpoints:
 # Versioned routes (recommended)
 GET /api/v1/auth/login
 GET /api/v1/users/profile
-POST /api/v1/auth/register
+POST /api/v1/auth/login
 
 # Backward compatibility (without version)
 GET /api/auth/login
 GET /api/users/profile
-POST /api/auth/register
+POST /api/auth/login
 
 # Version info endpoints (always at root)
 GET /health    # Includes API version information  
@@ -346,12 +345,12 @@ GET /version   # Detailed version information
 # Versioned routes (recommended)
 GET /v1/auth/login
 GET /v1/users/profile
-POST /v1/auth/register
+POST /v1/auth/login
 
 # Backward compatibility (without version)
 GET /auth/login
 GET /users/profile
-POST /auth/register
+POST /auth/login
 
 # Version info endpoints (always at root)
 GET /health    # Includes API version information
@@ -606,13 +605,12 @@ curl http://localhost:3000/api/dev/info
 ### Authentication Examples
 
 ```bash
-# Register new user (versioned - recommended)
-curl -X POST http://localhost:3000/v1/auth/register \
+# Login (versioned - recommended)
+curl -X POST http://localhost:3000/v1/auth/login \
   -H "Content-Type: application/json" \
   -d '{
     "email": "test@example.com",
-    "password": "password123",
-    "name": "Test User"
+    "password": "password123"
   }'
 
 # Login (backward compatibility)
@@ -665,42 +663,26 @@ curl -I http://localhost:3000/health
 **With API Prefix Enabled (`API_PREFIX_ENABLED=true`):**
 
 *Versioned (Recommended):*
-- `POST /api/v1/auth/register` - Register a new user
 - `POST /api/v1/auth/login` - Login user
-- `POST /api/v1/auth/verify-email` - Verify email address
-- `POST /api/v1/auth/forgot-password` - Request password reset
-- `POST /api/v1/auth/reset-password` - Reset password
+- `POST /api/v1/auth/logout` - Logout (authenticated)
 - `POST /api/v1/auth/change-password` - Change password (authenticated)
-- `POST /api/v1/auth/resend-verification` - Resend verification email (authenticated)
 
 *Backward Compatibility:*
-- `POST /api/auth/register` - Register a new user
 - `POST /api/auth/login` - Login user
-- `POST /api/auth/verify-email` - Verify email address
-- `POST /api/auth/forgot-password` - Request password reset
-- `POST /api/auth/reset-password` - Reset password
+- `POST /api/auth/logout` - Logout (authenticated)
 - `POST /api/auth/change-password` - Change password (authenticated)
-- `POST /api/auth/resend-verification` - Resend verification email (authenticated)
 
 **With API Prefix Disabled (`API_PREFIX_ENABLED=false`):**
 
 *Versioned (Recommended):*
-- `POST /v1/auth/register` - Register a new user
 - `POST /v1/auth/login` - Login user
-- `POST /v1/auth/verify-email` - Verify email address
-- `POST /v1/auth/forgot-password` - Request password reset
-- `POST /v1/auth/reset-password` - Reset password
+- `POST /v1/auth/logout` - Logout (authenticated)
 - `POST /v1/auth/change-password` - Change password (authenticated)
-- `POST /v1/auth/resend-verification` - Resend verification email (authenticated)
 
 *Backward Compatibility:*
-- `POST /auth/register` - Register a new user
 - `POST /auth/login` - Login user
-- `POST /auth/verify-email` - Verify email address
-- `POST /auth/forgot-password` - Request password reset
-- `POST /auth/reset-password` - Reset password
+- `POST /auth/logout` - Logout (authenticated)
 - `POST /auth/change-password` - Change password (authenticated)
-- `POST /auth/resend-verification` - Resend verification email (authenticated)
 
 ### Users
 
@@ -764,14 +746,9 @@ curl -I http://localhost:3000/health
 | `DB_DIALECT` | Database type (postgres/mysql/sqlite/mssql) | postgres |
 | `JWT_SECRET` | JWT secret key | your_jwt_secret_key_here |
 | `JWT_EXPIRES_IN` | JWT expiration time | 7d |
-| `MAIL_HOST` | Email SMTP host | smtp.gmail.com |
-| `MAIL_PORT` | Email SMTP port | 587 |
-| `MAIL_USERNAME` | Email username | - |
-| `MAIL_PASSWORD` | Email password | - |
-| `MAIL_FROM` | Email from address | noreply@yourapp.com |
 | `RATE_LIMIT_WINDOW_MS` | Rate limit window in milliseconds | 900000 |
 | `RATE_LIMIT_MAX_REQUESTS` | Maximum requests per window | 100 |
-| `FRONTEND_URL` | Frontend URL for email links | http://localhost:3000 |
+| `FRONTEND_URL` | Frontend URL (e.g. for CORS) | http://localhost:3000 |
 
 ## Scripts
 
@@ -865,11 +842,13 @@ The server provides comprehensive startup information including:
 🔗 API Endpoints (no prefix):
    📌 Versioned Routes (Recommended):
       POST http://localhost:3000/v1/auth/login
-      POST http://localhost:3000/v1/auth/register
+      POST http://localhost:3000/v1/auth/logout
+      POST http://localhost:3000/v1/auth/change-password
       GET  http://localhost:3000/v1/users/profile
    📌 Backward Compatibility:
       POST http://localhost:3000/auth/login
-      POST http://localhost:3000/auth/register
+      POST http://localhost:3000/auth/logout
+      POST http://localhost:3000/auth/change-password
       GET  http://localhost:3000/users/profile
 
 💡 TIP: Your API is configured for subdomain-style routing.

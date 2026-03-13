@@ -109,6 +109,8 @@ codematic-server/
 
 If you prefer a single codebase, mirror the same logical modules under `src/` (e.g. `src/ingestion/`, `src/persistence/`, `src/context-worker/`, `src/shared/`).
 
+**This repo uses the single-codebase layout:** `src/shared/`, `src/ingestion/`, `src/persistence-worker/`, `src/context-worker/`, with entrypoints `src/bin/www.js` (API), `src/bin/persistence-worker.js`, and `src/bin/context-worker.js`.
+
 ### 3.2 Module Responsibilities
 
 - **Ingestion API:** HTTP endpoint, validation, tenant resolution, idempotency key check, publish to Pub/Sub. No direct DB writes for event payload.

@@ -8,21 +8,11 @@ const generateJWT = (payload) => {
   })
 }
 
-const generateEmailVerificationToken = () => {
-  return randomBytes(32).toString('hex')
-}
-
-const generatePasswordResetToken = () => {
-  return randomBytes(32).toString('hex')
-}
-
 const generateRandomToken = (length = 32) => {
   return randomBytes(length).toString('hex')
 }
 
 module.exports = {
   generateJWT,
-  generateEmailVerificationToken,
-  generatePasswordResetToken,
   generateRandomToken
 } 
