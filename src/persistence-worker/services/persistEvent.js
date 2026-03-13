@@ -4,6 +4,7 @@
  */
 
 const eventRepository = require('../db/repositories/eventRepository')
+const { publishPersonaTrigger } = require('./personaTriggerPublisher')
 
 /**
  * @param {object} message - Decoded Pub/Sub message body { event_id, tenant_id, user_id, event_type, timestamp, properties? }
@@ -19,6 +20,10 @@ async function persistEvent(message) {
     timestamp: timestamp != null ? new Date(timestamp) : new Date(),
     properties: properties ?? {}
   })
+  // After successful insert (not duplicate), publish persona trigger so context worker can run (doc §6.2).
+  if (result.inserted) {
+    await publishPersonaTrigger(tenantId, userId)
+  }
   return { ack: true }
 }
 

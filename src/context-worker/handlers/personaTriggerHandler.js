@@ -6,6 +6,7 @@
 const { getLastEventsForUser } = require('../services/aggregationService')
 const { buildPersonaPrompt } = require('../llm/promptBuilder')
 const { generatePersona } = require('../llm/vertexClient')
+const { upsertPersona } = require('../db/personaRepository')
 
 /**
  * Process one trigger: compute persona for (tenant_id, user_id).
@@ -21,7 +22,13 @@ async function handlePersonaTrigger(payload) {
   const events = await getLastEventsForUser(tenantId, userId, 50)
   const prompt = buildPersonaPrompt(events)
   const persona = await generatePersona(prompt)
-  // TODO: upsert into user_personas (tenant_id, user_id, computed_at, persona_json, event_count)
+
+  await upsertPersona({
+    tenantId,
+    userId,
+    persona,
+    eventCount: events.length
+  })
   return { success: true }
 }
 

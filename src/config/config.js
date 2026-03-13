@@ -20,11 +20,6 @@ const rateLimit = {
 // Frontend URL
 const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:3000'
 
-// JWT (auth middleware, tokenGenerator)
-const jwt = {
-  secret: process.env.JWT_SECRET ?? 'change-me-in-production',
-  expiresIn: process.env.JWT_EXPIRES_IN ?? '7d'
-}
 
 module.exports = {
   port,
@@ -32,6 +27,5 @@ module.exports = {
   nodeEnv,
   api,
   rateLimit,
-  frontendUrl,
-  jwt
+  frontendUrl
 }

@@ -16,8 +16,9 @@ COPY package*.json ./
 # Install all dependencies (including devDependencies for build)
 RUN npm ci && npm cache clean --force
 
-# Copy source code
+# Copy source code and scripts (for Pub/Sub setup in docker-compose)
 COPY src/ ./src/
+COPY scripts/ ./scripts/
 COPY .swcrc ./
 
 # Build the application
