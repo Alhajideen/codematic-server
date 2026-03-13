@@ -135,3 +135,6 @@ coverage/
 
 # SWC
 .swc/ 
+
+# json
+*.json

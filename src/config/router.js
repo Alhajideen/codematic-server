@@ -8,6 +8,9 @@ const errorHandler = require('../middlewares/errorHandler')
 // Import API utilities
 const { getApiPrefix } = require('../utils/apiVersion')
 
+// Import data platform modules (doc §3)
+const { eventsRouter } = require('../ingestion')
+
 /**
  * Configure API versioning middleware
  * @param {Express} app - Express application instance
@@ -51,15 +54,12 @@ const setupUtilityRoutes = (app) => {
 
 /**
  * Configure versioned API routes.
- * 
- * At this stage, we intentionally keep this empty so that
- * the core app is a minimal skeleton. Future domain-specific
- * routers (e.g. event ingestion) should be wired in here.
- * 
- * @param {Express} app - Express application instance
+ * Ingestion API: events (doc §1, §3, §4).
  */
 const setupVersionedRoutes = (app) => {
-  // No domain routes registered yet.
+  const apiVersion = config.api.version
+  const prefix = getApiPrefix()
+  app.use(`${prefix}/${apiVersion}/events`, eventsRouter)
 }
 
 /**

@@ -15,6 +15,8 @@
         "dev:inspect": "nodemon --exec \"node --inspect=0.0.0.0:9229 -r @swc-node/register src/bin/www.js\" --watch src --ext js,json",
         "build": "swc src -d dist",
         "start": "node dist/src/bin/www.js",
+        "start:persistence-worker": "node dist/src/bin/persistence-worker.js",
+        "start:context-worker": "node dist/src/bin/context-worker.js",
         "test": "NODE_ENV=test mocha --require @swc-node/register 'test/**/*.test.js'",
         "test:watch": "npm run test -- --watch",
         "test:auth": "NODE_ENV=test mocha --require @swc-node/register test/auth.test.js",
@@ -49,6 +51,7 @@
     "author": "",
     "license": "MIT",
     "dependencies": {
+        "@google-cloud/pubsub": "^4.11.0",
         "@types/bcrypt": "^5.0.2",
         "bcrypt": "^6.0.0",
         "compression": "^1.7.4",

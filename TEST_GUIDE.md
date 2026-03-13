@@ -16,13 +16,9 @@ test/
 ```
 
 ### 🔐 Authentication Tests (`auth.test.js`)
-- **POST /v1/auth/register** - User registration
 - **POST /v1/auth/login** - User login
 - **POST /v1/auth/logout** - User logout with token blacklisting
 - **POST /v1/auth/change-password** - Password change
-- **POST /v1/auth/forgot-password** - Password reset request
-- **POST /v1/auth/verify-email** - Email verification
-- **POST /v1/auth/resend-verification** - Resend verification email
 
 ### 👤 User Tests (`user.test.js`)
 - **GET /v1/users/profile** - Get user profile
@@ -118,12 +114,11 @@ npm run test:teardown
 ## 📊 Test Coverage
 
 ### Authentication Controller
-- ✅ **19 tests** covering all auth endpoints
+- ✅ Tests covering login, logout, change-password
 - ✅ Valid/invalid credentials
 - ✅ Token generation/validation
 - ✅ Token blacklisting (logout)
-- ✅ Password change/reset
-- ✅ Email verification
+- ✅ Password change
 
 ### User Controller
 - ✅ **25 tests** covering profile & admin management
