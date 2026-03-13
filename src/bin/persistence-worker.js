@@ -5,17 +5,53 @@
  * Run as separate process or Cloud Run service.
  */
 
+const express = require('express')
+const http = require('http')
+const { sequelize } = require('../database/models').default
 const { handleEventMessage } = require('../persistence-worker/handlers/eventMessageHandler')
 
-// Stub: when using Pub/Sub push, the worker is an HTTP server that receives POST with message.
-// When using pull, a long-running loop subscribes and calls handleEventMessage per message.
 async function main() {
-  console.log('Persistence worker entrypoint loaded. Use HTTP server for push or subscribe for pull.')
-  // Export for use by HTTP server (e.g. in same repo or Cloud Run):
-  // POST / -> parse Pub/Sub push envelope -> handleEventMessage(message) -> 200/500
-  if (require.main === module) {
-    console.log('Run as HTTP server for Pub/Sub push, or require and start pull subscriber.')
+  const app = express()
+  app.use(express.json())
+
+  /**
+   * Pub/Sub push endpoint for Cloud Run.
+   * Expects the standard Pub/Sub push envelope: { message: { data, attributes }, subscription }.
+   */
+  app.post('/', async (req, res) => {
+    const envelope = req.body
+    if (!envelope || !envelope.message) {
+      return res.status(400).send('Bad Request: no Pub/Sub message in request body.')
+    }
+
+    try {
+      const { ack } = await handleEventMessage(envelope.message)
+      if (ack) {
+        return res.status(200).send('OK')
+      }
+      return res.status(500).send('NACK')
+    } catch (err) {
+      console.error('Error handling persistence Pub/Sub message:', err)
+      // 500 so Pub/Sub will retry.
+      return res.status(500).send('Internal Server Error')
+    }
+  })
+
+  const port = process.env.PORT || 8080
+  const server = http.createServer(app)
+
+  try {
+    // Ensure DB is reachable before accepting traffic.
+    await sequelize.authenticate()
+    console.log('✅ Persistence worker DB connection established.')
+  } catch (err) {
+    console.error('❌ Persistence worker failed to connect to DB:', err)
+    process.exit(1)
   }
+
+  server.listen(port, () => {
+    console.log(`🚀 Persistence worker listening on port ${port}`)
+  })
 }
 
 main().catch((err) => {
